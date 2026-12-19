@@ -44,10 +44,19 @@ jobs:
 
       - name: Pre-download Demucs weights
         shell: pwsh
-        env:
-          TORCH_HOME: ${{ github.workspace }}/torch_home
         run: |
+          $th = Join-Path $env:GITHUB_WORKSPACE "torch_home"
+          New-Item -ItemType Directory -Force -Path $th | Out-Null
+          $env:TORCH_HOME = $th
           python -c "from demucs.pretrained import get_model; get_model('htdemucs')"
+          if (-not (Get-ChildItem -Recurse $th -File -ErrorAction SilentlyContinue)) {
+            $def = Join-Path $env:USERPROFILE ".cache\torch"
+            Write-Host "torch_home empty; copying weights from $def"
+            New-Item -ItemType Directory -Force -Path (Join-Path $th "hub") | Out-Null
+            Copy-Item -Recurse -Force (Join-Path $def "*") $th
+          }
+          Write-Host "Bundled weights:"
+          Get-ChildItem -Recurse $th -File | Select-Object FullName
 
       - name: Build with PyInstaller
         shell: pwsh
