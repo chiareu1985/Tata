@@ -1,0 +1,14 @@
+<resources>
+    <color name="bg">#0C0E13</color>
+    <color name="panel">#151922</color>
+    <color name="panel2">#1B2130</color>
+    <color name="line">#262D3D</color>
+    <color name="txt">#E8ECF4</color>
+    <color name="mut">#8B93A7</color>
+    <color name="accent">#6EA8FE</color>
+    <color name="accent2">#8B7BFF</color>
+    <color name="vocals">#6EA8FE</color>
+    <color name="drums">#FF8FAB</color>
+    <color name="bass">#FFD166</color>
+    <color name="other">#36D399</color>
+</resources>

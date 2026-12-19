@@ -79,6 +79,24 @@ web/                   single-page UI (vanilla HTML/CSS/JS)
 - Stems are encoded to MP3 when ffmpeg has `libmp3lame`, otherwise WAV.
 - Output files live in `output/` keyed by job id; clean it periodically.
 
+## Android app (on-device, offline)
+
+`android/` is a native Android app (Kotlin) that runs the same DSP separation
+**entirely on the phone** — no server, no network, no model download. It decodes
+audio with `MediaCodec`, reimplements the STFT/HPSS/REPET pipeline in pure
+Kotlin (`Dsp.kt`, `Fft.kt`), and writes the four stems as WAV files you can play
+and share.
+
+```bash
+cd android
+./gradlew :app:assembleDebug          # -> app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest      # validates the DSP engine on the JVM
+```
+
+- minSdk 24 (Android 7.0+), targetSdk 34.
+- Audio is decimated to ~22 kHz internally for speed/memory; tracks capped at 5 min.
+- Install the debug APK by enabling "install unknown apps" for your file manager.
+
 ## License / legal
 
 Uses only open-source techniques and (optionally) the open-source Demucs model.
