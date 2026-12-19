@@ -63,6 +63,8 @@ class Job:
     id: str
     engine: str
     filename: str
+    mode: str = "4stem"              # 4stem | 2stem
+    fmt: str = "auto"               # auto | mp3 | wav
     status: str = "queued"           # queued | running | done | error
     progress: float = 0.0
     message: str = "Queued"
@@ -106,10 +108,24 @@ def _run_job(job: Job, src_path: str):
 
         stems = engine.separate(mix, audio.SR, cb)
 
-        ext = "mp3" if _MP3 else "wav"
+        # Split mode: 2stem combines drums+bass+other into a single instrumental.
+        if job.mode == "2stem":
+            instrumental = stems["drums"] + stems["bass"] + stems["other"]
+            stems = {"vocals": stems["vocals"], "instrumental": instrumental}
+            names = ["vocals", "instrumental"]
+        else:
+            names = list(STEMS)
+
+        # Output format: wav on request, otherwise mp3 when this ffmpeg can.
+        if job.fmt == "wav":
+            ext = "wav"
+        elif job.fmt == "mp3":
+            ext = "mp3" if _MP3 else "wav"
+        else:
+            ext = "mp3" if _MP3 else "wav"
         job.ext = ext
         job.message = "Encoding stems"
-        for name in STEMS:
+        for name in names:
             if name not in stems:
                 continue
             out_path = os.path.join(OUT_DIR, f"{job.id}_{name}.{ext}")
@@ -132,7 +148,12 @@ def _run_job(job: Job, src_path: str):
 
 
 @app.post("/api/jobs")
-async def create_job(file: UploadFile = File(...), engine: str = Form("auto")):
+async def create_job(
+    file: UploadFile = File(...),
+    engine: str = Form("auto"),
+    mode: str = Form("4stem"),
+    fmt: str = Form("auto"),
+):
     data = await file.read()
     size_mb = len(data) / 1e6
     if size_mb > MAX_UPLOAD_MB:
@@ -140,13 +161,16 @@ async def create_job(file: UploadFile = File(...), engine: str = Form("auto")):
     if not data:
         raise HTTPException(400, "Empty file.")
 
+    mode = mode if mode in ("4stem", "2stem") else "4stem"
+    fmt = fmt if fmt in ("auto", "mp3", "wav") else "auto"
+
     job_id = uuid.uuid4().hex[:12]
     suffix = os.path.splitext(file.filename or "")[1][:8] or ".bin"
     fd, src_path = tempfile.mkstemp(prefix=f"stemo_{job_id}_", suffix=suffix)
     with os.fdopen(fd, "wb") as f:
         f.write(data)
 
-    job = Job(id=job_id, engine=engine, filename=file.filename or "audio")
+    job = Job(id=job_id, engine=engine, filename=file.filename or "audio", mode=mode, fmt=fmt)
     with _LOCK:
         JOBS[job_id] = job
     threading.Thread(target=_run_job, args=(job, src_path), daemon=True).start()
@@ -167,6 +191,7 @@ async def job_status(job_id: str):
         "engine_requested": job.engine,
         "engine_used": job.engine_used,
         "filename": job.filename,
+        "mode": job.mode,
         "ext": job.ext,
         "stems": list(job.stems.keys()),
     }

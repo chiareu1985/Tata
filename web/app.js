@@ -1,6 +1,6 @@
 "use strict";
 
-const COLORS = { vocals: "#6ea8fe", drums: "#ff8fab", bass: "#ffd166", other: "#36d399" };
+const COLORS = { vocals: "#6ea8fe", drums: "#ff8fab", bass: "#ffd166", other: "#36d399", instrumental: "#8b7bff" };
 
 const $ = (s) => document.querySelector(s);
 const drop = $("#drop"), fileInput = $("#file"), go = $("#go"), engineSel = $("#engine");
@@ -48,6 +48,8 @@ go.addEventListener("click", async () => {
   const fd = new FormData();
   fd.append("file", selected);
   fd.append("engine", engineSel.value);
+  fd.append("mode", document.querySelector("#mode").value);
+  fd.append("fmt", document.querySelector("#format").value);
 
   show(statusBox);
   statusFile.textContent = selected.name;

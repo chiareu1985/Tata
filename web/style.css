@@ -35,7 +35,7 @@ main{flex:1; width:100%; max-width:880px; margin:0 auto; padding:28px 20px 60px}
 .drop-sub{color:var(--mut); margin:0; font-size:13px}
 .link{background:none; border:none; color:var(--acc); cursor:pointer; font-size:13px; padding:0; text-decoration:underline}
 
-.controls{display:flex; gap:14px; align-items:flex-end; margin:20px 0 0}
+.controls{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin:20px 0 0}
 .field{display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--mut)}
 select{
   background:var(--panel2); color:var(--txt); border:1px solid var(--line);
