@@ -7,6 +7,7 @@ float32 numpy arrays shaped (num_samples, num_channels).
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import shutil
 import numpy as np
@@ -15,6 +16,10 @@ SR = 44100  # internal working sample rate
 
 
 def _ffmpeg() -> str:
+    # A bundled build (e.g. the Windows .exe) points here to its own ffmpeg.
+    env = os.environ.get("STEMO_FFMPEG")
+    if env and os.path.exists(env):
+        return env
     exe = shutil.which("ffmpeg")
     if not exe:
         raise RuntimeError("ffmpeg not found on PATH")

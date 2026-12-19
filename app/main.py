@@ -28,7 +28,20 @@ from .engines import get_engine, STEMS, EngineUnavailable
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB_DIR = os.path.join(ROOT, "web")
-OUT_DIR = os.path.join(ROOT, "output")
+# Output must be writable; when frozen (PyInstaller) ROOT is a read-only temp dir,
+# so fall back to the OS temp directory unless STEMO_OUT overrides it.
+OUT_DIR = os.environ.get("STEMO_OUT")
+if not OUT_DIR:
+    _default = os.path.join(ROOT, "output")
+    try:
+        os.makedirs(_default, exist_ok=True)
+        _probe = os.path.join(_default, ".w")
+        with open(_probe, "w") as _f:
+            _f.write("ok")
+        os.remove(_probe)
+        OUT_DIR = _default
+    except OSError:
+        OUT_DIR = os.path.join(tempfile.gettempdir(), "stemo_output")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 MAX_UPLOAD_MB = 60
