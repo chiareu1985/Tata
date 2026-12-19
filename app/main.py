@@ -21,6 +21,7 @@ import numpy as np
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from . import audio
 from .engines import get_engine, STEMS, EngineUnavailable
@@ -34,6 +35,14 @@ MAX_UPLOAD_MB = 60
 MAX_DURATION_S = 11 * 60  # guard against huge files on a CPU box
 
 app = FastAPI(title="Stemo", docs_url=None, redoc_url=None)
+
+# Allow the mobile app (and any web client) to call the API from any origin.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @dataclass

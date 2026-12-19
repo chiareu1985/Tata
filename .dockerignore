@@ -1,0 +1,9 @@
+.git
+android
+docs
+output/*
+__pycache__
+**/__pycache__
+*.pyc
+.venv
+*.log

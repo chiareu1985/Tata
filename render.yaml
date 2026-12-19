@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: stemo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard        # needs >=2GB RAM for Demucs; "free" may OOM
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8000"
