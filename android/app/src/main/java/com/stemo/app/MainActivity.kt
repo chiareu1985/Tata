@@ -95,19 +95,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private suspend fun separate(uri: Uri): List<File> {
-        var pcm = AudioIo.decode(this, uri)
+        // Load + decimate inside a helper so the full-resolution PCM becomes
+        // garbage-collectable before the heavy processing starts.
+        val (left0, right0, sr) = loadDecimated(uri)
+        var left = left0
+        var right = right0
 
-        // Decimate high sample rates to ~22 kHz for fast, memory-light processing.
-        var sr = pcm.sampleRate
-        var left = pcm.left
-        var right = pcm.right
-        while (sr >= 40000) {
-            left = AudioIo.decimate2(left)
-            right = AudioIo.decimate2(right)
-            sr /= 2
-        }
-
-        val maxFrames = sr * 5 * 60 // 5-minute cap at working rate
+        val maxFrames = sr * 6 * 60 // 6-minute cap at the working rate
         if (left.size > maxFrames) {
             left = left.copyOf(maxFrames)
             right = right.copyOf(maxFrames)
@@ -116,24 +110,54 @@ class MainActivity : AppCompatActivity() {
         val dsp = Dsp(sr)
         val prog = Dsp.Progress { frac, msg -> post(frac, msg) }
 
-        val leftStems = dsp.separateChannel(left, 0.05f, 0.45f, prog)
-        val rightStems = dsp.separateChannel(right, 0.50f, 0.45f, prog)
-
-        withContext(Dispatchers.Main) { setStatus(0.95f, "Saving stems…") }
-
         val dir = File(getExternalFilesDir(null), "stems")
         if (dir.exists()) dir.listFiles()?.forEach { it.delete() } else dir.mkdirs()
-        val base = pickedName.substringBeforeLast('.').ifEmpty { "audio" }
+        val tmp = File(cacheDir, "stemtmp")
+        if (tmp.exists()) tmp.listFiles()?.forEach { it.delete() } else tmp.mkdirs()
 
+        // Process each channel in turn, streaming every stem straight to disk so we
+        // never hold all four stems of both channels in memory at once.
+        dsp.separateChannel(left, 0.05f, 0.45f, prog) { name, data ->
+            AudioIo.writeMonoRaw(File(tmp, "L_$name.raw"), data)
+        }
+        @Suppress("UNUSED_VALUE") run { left = FloatArray(0) }
+
+        dsp.separateChannel(right, 0.50f, 0.45f, prog) { name, data ->
+            AudioIo.writeMonoRaw(File(tmp, "R_$name.raw"), data)
+        }
+        @Suppress("UNUSED_VALUE") run { right = FloatArray(0) }
+
+        withContext(Dispatchers.Main) { setStatus(0.96f, "Saving stems…") }
+
+        val base = pickedName.substringBeforeLast('.').ifEmpty { "audio" }.take(40)
         val files = ArrayList<File>()
         for (name in dsp.stemNames) {
-            val l = leftStems[name]!!
-            val r = rightStems[name]!!
+            val lf = File(tmp, "L_$name.raw")
+            val rf = File(tmp, "R_$name.raw")
+            val l = AudioIo.readMonoRaw(lf)
+            val r = AudioIo.readMonoRaw(rf)
             val f = File(dir, "${base}_$name.wav")
             AudioIo.writeWav(f, l, r, sr)
             files.add(f)
+            lf.delete(); rf.delete()
         }
+        tmp.delete()
         return files
+    }
+
+    private data class Loaded(val left: FloatArray, val right: FloatArray, val sr: Int)
+
+    private fun loadDecimated(uri: Uri): Loaded {
+        val pcm = AudioIo.decode(this, uri)
+        var sr = pcm.sampleRate
+        var left = pcm.left
+        var right = pcm.right
+        while (sr >= 40000) {
+            left = AudioIo.decimate2(left)
+            right = AudioIo.decimate2(right)
+            sr /= 2
+        }
+        return Loaded(left, right, sr)
     }
 
     private fun post(frac: Float, msg: String) {

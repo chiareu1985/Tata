@@ -160,6 +160,22 @@ object AudioIo {
         }
     }
 
+    /** Write a mono float array to a temp file (little-endian float32). */
+    fun writeMonoRaw(file: File, data: FloatArray) {
+        val buf = ByteBuffer.allocate(data.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+        for (v in data) buf.putFloat(v)
+        FileOutputStream(file).use { it.write(buf.array()) }
+    }
+
+    /** Read a mono float array back from a temp file written by [writeMonoRaw]. */
+    fun readMonoRaw(file: File): FloatArray {
+        val bytes = file.readBytes()
+        val fb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+        val out = FloatArray(fb.remaining())
+        fb.get(out)
+        return out
+    }
+
     private fun toS16(v: Float): Short {
         var s = v
         if (s > 1f) s = 1f

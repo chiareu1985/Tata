@@ -45,7 +45,8 @@ class DspTest {
         for (i in mix.indices) mix[i] /= (peak * 1.05f)
 
         val dsp = Dsp(sr)
-        val stems = dsp.separateChannel(mix, 0f, 1f) { _, _ -> }
+        val stems = HashMap<String, FloatArray>()
+        dsp.separateChannel(mix, 0f, 1f, { _, _ -> }) { name, data -> stems[name] = data }
 
         val mixRms = rms(mix)
         println("mix rms=$mixRms")
