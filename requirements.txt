@@ -1,0 +1,12 @@
+# Core app (always needed)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy>=1.26
+scipy>=1.12
+
+# Optional high-quality AI engine. Install separately with:
+#   pip install demucs torch --index-url https://download.pytorch.org/whl/cpu
+# Requires the Demucs weights host to be reachable on first run.
+# demucs>=4.0
+# torch>=2.2

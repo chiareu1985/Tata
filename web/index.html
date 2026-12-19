@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stemo — AI Stem Separator</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">◼◻◼</div>
+      <div>
+        <h1>Stemo</h1>
+        <p class="tag">Split any song into vocals, drums, bass &amp; other</p>
+      </div>
+    </div>
+    <div id="engine-badge" class="badge" title="separation engine availability">checking…</div>
+  </header>
+
+  <main>
+    <section id="drop" class="drop">
+      <input id="file" type="file" accept="audio/*,video/*" hidden />
+      <div class="drop-inner">
+        <div class="drop-icon">⬆</div>
+        <p class="drop-title">Drop an audio file here</p>
+        <p class="drop-sub">or <button id="browse" class="link">browse</button> — mp3, wav, m4a, flac… up to 60&nbsp;MB</p>
+      </div>
+    </section>
+
+    <section class="controls">
+      <label class="field">
+        <span>Engine</span>
+        <select id="engine">
+          <option value="auto">Auto (best available)</option>
+          <option value="dsp">DSP — fast, no model</option>
+          <option value="ai">AI (Demucs) — high quality</option>
+        </select>
+      </label>
+      <button id="go" class="primary" disabled>Separate</button>
+    </section>
+
+    <section id="status" class="status hidden">
+      <div class="status-head">
+        <span id="status-file"></span>
+        <span id="status-engine" class="pill"></span>
+      </div>
+      <div class="bar"><div id="bar-fill" class="bar-fill"></div></div>
+      <p id="status-msg" class="status-msg"></p>
+    </section>
+
+    <section id="result" class="result hidden">
+      <div class="result-head">
+        <h2>Stems</h2>
+        <div class="result-actions">
+          <button id="playall" class="ghost">▶ Play all</button>
+          <a id="zip" class="ghost" href="#">⬇ Download all (.zip)</a>
+        </div>
+      </div>
+      <div id="stems" class="stems"></div>
+    </section>
+
+    <p id="error" class="error hidden"></p>
+  </main>
+
+  <footer>
+    <span>Runs 100% on your own server. Open-source DSP + optional Demucs. No data leaves the host.</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
