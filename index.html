@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ghezli</title>
-<meta name="claude:search" content="Joc de petrecere în română: ții telefonul la frunte, prietenii îți dau indicii și ghicești cât mai multe cuvinte până expiră timpul. Joci mix din toate sau alegi din 12 categorii, înclini telefonul în jos pentru corect și în sus pentru pas. Pagină galbenă, veselă, cu cartonașe colorate. Tip mimă, charades, heads up, cuvântul de pe frunte.">
+<meta name="claude:search" content="Joc de petrecere în română: ții telefonul la frunte, prietenii îți dau indicii și ghicești cât mai multe cuvinte până expiră timpul. Joci liber sau pe echipe, mix din toate sau alegi din 12 categorii, înclini telefonul în jos pentru corect și în sus pentru pas. Pagină galbenă, veselă, cu cartonașe colorate. Tip mimă, charades, heads up, cuvântul de pe frunte.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffcf33">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
@@ -60,6 +60,24 @@ h2{font-size:26px;line-height:1.1;font-weight:800}
 #res li .no{font-weight:500;color:#5a4a20}#res li .no span{background:var(--ink)}
 #res footer{position:fixed;inset:auto 0 0;background:var(--ink);padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;justify-content:center}
 #res footer .link{color:#fff;padding:0 14px}
+.seg{display:flex;gap:6px;background:#231a3a;border-radius:16px;padding:5px;margin:0 0 18px}
+.seg button{flex:1;background:none;color:#fff;border-radius:12px;padding:4px 6px;line-height:1.15}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+.page{max-width:720px;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 18px 130px}
+.page h1{font-size:clamp(38px,9vw,56px);margin-bottom:14px}
+.page h2{font-size:20px;margin-bottom:6px}
+.page footer{position:fixed;inset:auto 0 0;background:var(--ink);padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;justify-content:center}
+.page footer .link{color:#fff;padding:0 14px}
+#names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+#names>div{background:var(--c);border-radius:18px;padding:12px;display:grid;gap:8px;align-content:start}
+#names input{font:inherit;width:100%;min-height:46px;border:0;border-radius:11px;padding:4px 12px;background:#fff;color:var(--ink)}
+#names input.t{font-weight:800;font-size:21px;background:none;color:#fff;padding:0 4px}
+#names input.t::placeholder{color:#fff;opacity:1}#names input::placeholder{color:#6b6280;opacity:1}
+#names input:focus-visible{outline:4px solid var(--ink)}
+#who{background:var(--c);color:#fff;border-radius:22px;padding:22px;margin-bottom:22px;overflow-wrap:anywhere}
+#who b{display:block;font-size:clamp(38px,11vw,64px);line-height:1.02;font-weight:800}#who p{font-size:20px}
+#rank div{display:flex;align-items:center;gap:12px;border-top:2px solid #231a3a40;padding:8px 0;font-size:21px;font-weight:700}
+#rank i{flex:none;width:20px;height:20px;border-radius:6px;background:var(--c)}#rank span{flex:1;overflow-wrap:anywhere}#rank strong{font-size:30px;line-height:1}
 @media(max-width:420px){#cats button{height:124px;font-size:18px}}
 </style>
 </head>
@@ -81,6 +99,8 @@ h2{font-size:26px;line-height:1.1;font-weight:800}
       <g fill="#f2ab78"><rect x="52" y="72" width="32" height="38" rx="14"/><rect x="216" y="72" width="32" height="38" rx="14"/></g>
     </svg>
   </section>
+  <div class="row"><h2>Cum jucați?</h2></div>
+  <div class="seg" id="mode" role="group" aria-label="Cum jucați"><button id="m-0">Liber</button><button id="m-1">Pe echipe</button></div>
   <div class="row"><h2>Alege categoriile</h2></div>
   <div id="cats"><button id="mix" style="--c:#231a3a"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h8c12 0 10 20 22 20h7M5 34h8c4 0 6-2 8-5M27 19c2-3 4-5 8-5h7M37 8l6 6-6 6M37 28l6 6-6 6"/></svg><b>Mix<small>Pe rând, câte un cuvânt din fiecare categorie</small></b></button></div>
 </main>
@@ -98,6 +118,18 @@ h2{font-size:26px;line-height:1.1;font-weight:800}
 <section id="res" hidden>
   <p id="score"></p><h2 id="stitle"></h2><p>Atinge un cuvânt dacă a fost notat greșit.</p><ul id="list"></ul>
   <footer><button class="link" id="back">Categorii</button><button class="big" id="again">Încă o rundă</button></footer>
+</section>
+<section id="setup" class="page" hidden>
+  <h1>Echipe</h1>
+  <h2>Câte persoane într-o echipă?</h2><div class="seg" id="s-per" role="group" aria-label="Persoane într-o echipă"></div>
+  <h2 id="nrt"></h2><div class="seg" id="s-nr" role="group" aria-label="Număr de echipe"></div>
+  <h2>De câte ori ține fiecare telefonul?</h2><div class="seg" id="s-ture" role="group" aria-label="Ture"></div>
+  <h2>Nume (dacă vreți)</h2><div id="names"></div>
+  <footer><button class="link" id="sback">Înapoi</button><button class="big" id="sgo">Începe</button></footer>
+</section>
+<section id="turn" class="page" hidden>
+  <h1 id="tt"></h1><div id="who"></div><h2>Scor</h2><div id="rank"></div>
+  <footer><button class="link" id="tback">Schimbă echipele</button><button class="big" id="tgo"></button></footer>
 </section>
 <script src="cuvinte.js"></script>
 <script>
@@ -121,11 +153,60 @@ let sel = new Set(mem.get('cat',CATEGORII.map(c=>c.id)).filter(i=>CATEGORII.some
 let noSensor = false;
 let secs = mem.get('sec',60), used = new Set(mem.get('used',[]));
 
+/* ---- echipe: E.joc = {pts:[puncte pe echipă], k: a câta tură} cât timp e un joc început ---- */
+const E = Object.assign({on:false,per:2,nr:2,ture:1,echipe:[],oameni:[],joc:null},mem.get('echipe',{}));
+const CUL = ['#e8322a','#1f7ae0','#12924f','#7a3fc4','#d95f00','#e0308a'];
+const saveE = () => mem.set('echipe',E);
+const om = (t,i) => (E.oameni[t]?.[i]||'').trim()||`Jucător ${t*E.per+i+1}`;
+const echipa = t => E.per===1?om(t,0):(E.echipe[t]||'').trim()||`Echipa ${t+1}`;
+const total = () => E.nr*E.per*E.ture;
+const puncte = n => n===1?'1 punct':`${n} ${n===0||(n%100>0&&n%100<20)?'puncte':'de puncte'}`;
+function setup(){
+  const seg=(id,key,vals,lab=v=>v)=>{
+    $(id).innerHTML=vals.map(v=>`<button id="${id}-${v}" aria-pressed="${E[key]===v}">${lab(v)}</button>`).join('');
+    for(const v of vals)$(id+'-'+v).onclick=()=>{E[key]=v;E.joc=null;saveE();setup();$(id+'-'+v).focus()};
+  };
+  seg('s-per','per',[1,2,3,4],v=>v===1?'Fiecare singur':v);
+  $('nrt').textContent=E.per===1?'Câți jucători?':'Câte echipe?';
+  seg('s-nr','nr',[2,3,4,5,6]);seg('s-ture','ture',[1,2,3],v=>v===1?'O dată':`De ${v} ori`);
+  $('names').replaceChildren(...Array.from({length:E.nr},(_,t)=>{
+    const d=document.createElement('div');d.style.setProperty('--c',CUL[t]);
+    const f=(cls,ph,val,set)=>{const i=document.createElement('input');i.className=cls;i.maxLength=24;i.placeholder=ph;i.setAttribute('aria-label',ph);i.value=val||'';i.autocomplete='off';i.oninput=()=>{set(i.value);saveE()};d.append(i)};
+    if(E.per>1)f('t',`Echipa ${t+1}`,E.echipe[t],v=>E.echipe[t]=v);
+    for(let i=0;i<E.per;i++)f('',`Jucător ${t*E.per+i+1}`,E.oameni[t]?.[i],v=>(E.oameni[t]??=[])[i]=v);
+    return d}));
+}
+function turn(){
+  const {pts,k}=E.joc,gata=k>=total(),t=k%E.nr,max=Math.max(...pts),win=pts.flatMap((p,i)=>p===max?[i]:[]);
+  const b=document.createElement('b'),p=document.createElement('p');
+  if(gata){
+    $('tt').textContent='Joc terminat';$('who').style.setProperty('--c',win.length>1?'#231a3a':CUL[win[0]]);
+    b.textContent=win.length>1?'Egalitate!':echipa(win[0]);
+    p.textContent=win.length>1?win.map(echipa).join(' și ')+`, cu ${puncte(max)}`:`${E.per===1?'câștigă':'câștigă jocul'} cu ${puncte(max)}`;
+  }else{
+    $('tt').textContent=`Runda ${k+1} din ${total()}`;$('who').style.setProperty('--c',CUL[t]);
+    b.textContent=echipa(t);
+    p.textContent=E.per===1?'Tu ții telefonul la frunte.':`${om(t,(k/E.nr|0)%E.per)} ține telefonul. Echipa dă indicii.`;
+  }
+  $('who').replaceChildren(b,p);
+  $('rank').replaceChildren(...pts.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).map(([p,i])=>{
+    const d=document.createElement('div');d.style.setProperty('--c',CUL[i]);
+    for(const [g,x] of [['i',''],['span',echipa(i)],['strong',p]]){const e=document.createElement(g);e.textContent=x;d.append(e)}return d}));
+  $('tgo').textContent=gata?'Din nou':'Start';show('turn');
+}
+function newMatch(){E.joc={pts:Array(E.nr).fill(0),k:0};saveE();turn()}
+// Trece punctele rundei la echipa care a jucat și dă rândul mai departe.
+function bank(){
+  if(!E.on||!E.joc||!log.length)return;
+  E.joc.pts[E.joc.k%E.nr]+=log.filter(x=>x.ok).length;E.joc.k++;log=[];saveE();
+}
+
 /* ---- ecranul principal ---- */
 $('cats').insertAdjacentHTML('beforeend',CATEGORII.map(c=>`<button id="c-${c.id}" style="--c:${c.culoare}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[c.id]||''}</svg>${c.nume}</button>`).join(''));
 $('times').innerHTML = [60,90,120].map(s=>`<button id="t-${s}">${s} s</button>`).join('');
 const isMix=()=>sel.size===CATEGORII.length;
 function home(){
+  $('m-0').setAttribute('aria-pressed',!E.on);$('m-1').setAttribute('aria-pressed',E.on);
   const mix=isMix();$('mix').setAttribute('aria-pressed',mix);
   for(const c of CATEGORII) $('c-'+c.id).setAttribute('aria-pressed',!mix&&sel.has(c.id));
   for(const s of [60,90,120]) $('t-'+s).setAttribute('aria-pressed',s===secs);
@@ -137,7 +218,7 @@ function home(){
 for(const c of CATEGORII) $('c-'+c.id).onclick=()=>{if(isMix())sel=new Set([c.id]);else sel.has(c.id)?sel.delete(c.id):sel.add(c.id);home()};
 for(const s of [60,90,120]) $('t-'+s).onclick=()=>{secs=s;home()};
 $('mix').onclick=()=>{sel=new Set(CATEGORII.map(c=>c.id));home()};
-function show(id){for(const s of ['home','bar','game','res']) $(s).hidden = !(s===id||(id==='home'&&s==='bar'));scrollTo(0,0)}
+function show(id){for(const s of ['home','bar','game','res','setup','turn']) $(s).hidden = !(s===id||(id==='home'&&s==='bar'));scrollTo(0,0)}
 
 /* ---- sunet ---- */
 let ac;
@@ -247,18 +328,26 @@ function finish(){
   beep(330,.3);beep(220,.6,.25);buzz(500);results();show('res');
 }
 function results(){
-  const n=log.filter(x=>x.ok).length;
+  const n=log.filter(x=>x.ok).length,ec=E.on&&E.joc;
+  $('again').textContent=ec?'Continuă':'Încă o rundă';$('back').textContent=ec?'Pauză':'Categorii';
   $('score').textContent=n;
   $('stitle').textContent=n===1?'cuvânt ghicit':n===0||(n%100>0&&n%100<20)?'cuvinte ghicite':'de cuvinte ghicite';
+  if(ec)$('stitle').textContent+=` de ${echipa(E.joc.k%E.nr)}`;
   $('list').innerHTML=log.map((x,i)=>`<li><button data-i="${i}" class="${x.ok?'':'no'}">${x.w}<span>${x.ok?'Corect':'Pas'}</span></button></li>`).join('');
 }
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=log[b.dataset.i];x.ok=!x.ok;results();$('list').querySelector(`[data-i="${b.dataset.i}"]`).focus()};
-$('play').onclick=$('again').onclick=start;
-$('back').onclick=()=>{show('home');home()};
-$('quit').onclick=()=>{const played=log.length;if(played)return finish();phase='off';stop();show('home')};
+const go=()=>{if(!E.on)return start();if(E.joc)turn();else{setup();show('setup')}};
+$('play').onclick=()=>{if(sel.size)go()};
+$('again').onclick=()=>{if(E.on&&E.joc){bank();turn()}else start()};
+$('back').onclick=()=>{bank();show('home');home()};
+$('m-0').onclick=()=>{E.on=false;saveE();home()};$('m-1').onclick=()=>{E.on=true;saveE();home()};
+$('sback').onclick=()=>{show('home');home()};$('sgo').onclick=newMatch;
+$('tback').onclick=()=>{E.joc=null;saveE();setup();show('setup')};
+$('tgo').onclick=()=>E.joc.k>=total()?newMatch():start();
+$('quit').onclick=()=>{const played=log.length;if(played)return finish();phase='off';stop();if(E.on&&E.joc)turn();else show('home')};
 $('bok').onclick=()=>mark(true);$('bpass').onclick=()=>mark(false);
 /* butonul Înapoi din Android: true = s-a ocupat jocul de el */
-window.inapoi=()=>{if(!$('game').hidden){$('quit').click();return true}if(!$('res').hidden){$('back').click();return true}return false};
+window.inapoi=()=>{if(!$('game').hidden){$('quit').click();return true}if(!$('res').hidden){$(E.on?'again':'back').click();return true}if(!$('setup').hidden||!$('turn').hidden){show('home');home();return true}return false};
 addEventListener('keydown',e=>{if(phase!=='play')return;if(e.key==='ArrowDown')mark(true);if(e.key==='ArrowUp')mark(false)});
 addEventListener('resize',()=>{if(!$('game').hidden)text($('word').textContent)});
 home();
