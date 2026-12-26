@@ -1,0 +1,9 @@
+<resources>
+  <color name="sun">#ffcf33</color>
+  <style name="T" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/sun</item>
+    <item name="android:statusBarColor">@color/sun</item>
+    <item name="android:navigationBarColor">#231a3a</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>

@@ -147,19 +147,25 @@ const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 /* ---- înclinare: up = 1 ecranul spre tavan, 0 vertical, -1 spre podea ---- */
 let up=null, armed=false;
 addEventListener('deviceorientation',e=>{
-  if(e.beta==null||e.gamma==null)return;
-  const r=Math.PI/180; up=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+  if(window.nativ||e.beta==null||e.gamma==null)return;
+  const r=Math.PI/180; tilt(Math.cos(e.beta*r)*Math.cos(e.gamma*r));
+});
+/* aplicația Android trimite aici înclinarea citită direct de la accelerometru */
+window.inclinare=v=>{window.nativ=true;tilt(v)};
+function tilt(v){
+  up=v;
   if(noSensor){noSensor=false;home()}
   if(phase==='wait'&&Math.abs(up)<.4) countdown();
   if(phase!=='play')return;
   $('keys').hidden=true;
   if(Math.abs(up)<.35) armed=true;
   else if(armed&&Math.abs(up)>.64){const ok=up<0;armed=false;mark(ok)}
-});
+}
 let perms=null, asked=false;
 /* În pagina publicată pe claude.ai accesul la mișcare trece întâi prin permisiunea vizualizatorului. */
 if(window.claude?.use) window.claude.use('permissions').then(p=>perms=p).catch(()=>{});
 async function askMotion(){
+  if(window.nativ)return;
   const O=window.DeviceOrientationEvent;
   if(O?.requestPermission){try{if(await O.requestPermission()==='granted')return}catch{}}
   if(up!==null||asked||!perms||!matchMedia('(pointer:coarse)').matches)return;
@@ -251,6 +257,8 @@ $('play').onclick=$('again').onclick=start;
 $('back').onclick=()=>{show('home');home()};
 $('quit').onclick=()=>{const played=log.length;if(played)return finish();phase='off';stop();show('home')};
 $('bok').onclick=()=>mark(true);$('bpass').onclick=()=>mark(false);
+/* butonul Înapoi din Android: true = s-a ocupat jocul de el */
+window.inapoi=()=>{if(!$('game').hidden){$('quit').click();return true}if(!$('res').hidden){$('back').click();return true}return false};
 addEventListener('keydown',e=>{if(phase!=='play')return;if(e.key==='ArrowDown')mark(true);if(e.key==='ArrowUp')mark(false)});
 addEventListener('resize',()=>{if(!$('game').hidden)text($('word').textContent)});
 home();

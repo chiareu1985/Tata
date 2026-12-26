@@ -9,3 +9,9 @@ Joc de petrecere în română: ții telefonul la frunte, prietenii îți dau ind
 
 `index.html` este jocul, `cuvinte.js` este lista de cuvinte (peste 1100, în 12 categorii).
 Înclinarea are nevoie de o adresă `https://`; nu merge dacă deschizi fișierul direct pe telefon.
+
+## Aplicația Android
+
+`android/` conține aplicația: jocul la pachet, fără internet, cu înclinarea citită direct de la accelerometru.
+`ANDROID_HOME=… KEYSTORE=… KEYPASS=… VER=2 android/build.sh` produce `android/ghezli.apk`.
+Pentru actualizări peste aplicația instalată trebuie aceeași cheie de semnare și un `VER` mai mare. Cheia nu se pune în git.
