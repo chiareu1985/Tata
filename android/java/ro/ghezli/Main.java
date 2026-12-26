@@ -3,6 +3,7 @@ package ro.ghezli;
 import android.app.Activity;
 import android.hardware.*;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.*;
 
@@ -12,6 +13,7 @@ public class Main extends Activity implements SensorEventListener {
   private SensorManager sensors;
   private long last;
   private float z, all;
+  private boolean ready;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -24,6 +26,17 @@ public class Main extends Activity implements SensorEventListener {
     s.setDomStorageEnabled(true);
     s.setTextZoom(100);
     s.setMediaPlaybackRequiresUserGesture(false);
+    web.setWebViewClient(new WebViewClient() {
+      @Override public void onPageFinished(WebView v, String url) { ready = true; }
+      // Dacă motorul web cade, redeschide jocul în loc să închidă aplicația. Scorul e salvat între runde.
+      @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+        ready = false;
+        ((ViewGroup) v.getParent()).removeView(v);
+        v.destroy();
+        recreate();
+        return true;
+      }
+    });
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
     sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
@@ -46,7 +59,7 @@ public class Main extends Activity implements SensorEventListener {
     float x = e.values[0], y = e.values[1], n = (float) Math.sqrt(x * x + y * y + e.values[2] * e.values[2]);
     z += (e.values[2] - z) * .3f; // netezește tremuratul mâinii
     all += (n - all) * .3f;
-    if (e.timestamp - last < 50_000_000L || all < 1) return;
+    if (!ready || e.timestamp - last < 50_000_000L || all < 1) return;
     last = e.timestamp;
     web.evaluateJavascript("window.inclinare&&inclinare(" + Math.max(-1, Math.min(1, z / all)) + ")", null);
   }
