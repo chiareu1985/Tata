@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Ghezli</title>
+<meta name="claude:search" content="Joc de petrecere în română: ții telefonul la frunte, prietenii îți dau indicii și ghicești cât mai multe cuvinte până expiră timpul. Alegi una sau mai multe din 12 categorii, înclini telefonul în jos pentru corect și în sus pentru pas. Pagină galbenă, veselă, cu cartonașe colorate. Tip mimă, charades, heads up, cuvântul de pe frunte.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffcf33">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#231a3a;--sun:#ffcf33;--red:#ef3b2d;--ok:#0f8a4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:700;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2,p{margin:0}
+#home{max-width:1100px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-left,0px)) 190px}
+.hero{display:grid;grid-template-columns:1fr min(50%,300px);gap:12px;align-items:end}
+.hero>div{align-self:center}
+h1{font-size:clamp(48px,11vw,92px);line-height:1;font-weight:800}
+.hero p{font-size:clamp(16px,2.4vw,21px);max-width:30ch}
+.hero svg{width:100%;display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding-top:14px;border-top:5px solid var(--ink)}
+h2{font-size:26px;line-height:1.1;font-weight:800}
+.link{background:none;text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+#cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#cats button{background:var(--c);color:#fff;border-radius:18px;height:138px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;position:relative;line-height:1.1;font-size:19px;font-weight:800}
+#cats svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#cats [aria-pressed=true]{box-shadow:0 0 0 4px var(--sun),0 0 0 9px var(--ink)}
+#cats [aria-pressed=true]::after{content:"";position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;background:#fff}
+#cats [aria-pressed=true]::before{content:"";position:absolute;z-index:1;right:22px;top:17px;width:9px;height:16px;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(42deg)}
+#bar{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:12px max(18px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px))}
+#bar>div{max-width:1064px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+#times{display:flex;gap:6px}
+#times button{background:#40355c;border-radius:12px;padding:0 13px}
+#times [aria-pressed=true]{background:#fff;color:var(--ink)}
+#bar button:focus-visible{outline-color:var(--sun)}
+.big{background:var(--red);color:#fff;font-size:24px;font-weight:800;border-radius:16px;padding:6px 30px}
+#bar .big{flex:1 1 200px}
+#msg{flex-basis:100%;font-size:15px;line-height:1.25}
+#game{position:fixed;inset:0;background:#1f7ae0;color:#fff;overflow:hidden;z-index:5;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;inset:0;display:flex;flex-direction:column;container-type:size}
+@media(orientation:portrait) and (pointer:coarse){#stage{inset:auto;width:100vh;width:100dvh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}}
+#top{display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#top button{background:#0003;border-radius:12px;padding:0 16px;font-size:17px}
+#word{flex:1;min-height:0;display:grid;place-items:center;text-align:center;padding:0 5cqw;font-weight:800;line-height:1.02;text-wrap:balance}
+#keys{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 24px 20px}
+#keys button{border-radius:16px;font-size:22px;min-height:62px;background:#fff;color:var(--ink)}
+#game.ok{background:var(--ok)}#game.pass{background:#c22a1e}
+#game.ok #keys,#game.pass #keys{visibility:hidden}
+#res{max-width:720px;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 18px 130px}
+#score{font-size:130px;line-height:.95;font-weight:800;color:var(--red)}
+#res ul{list-style:none;margin:20px 0 0;padding:0}
+#res li button{width:100%;display:flex;justify-content:space-between;gap:16px;align-items:center;background:none;border-top:2px solid #231a3a40;padding:6px 0;text-align:left;font-size:20px}
+#res li span{flex:none;font-size:15px;background:var(--ok);color:#fff;border-radius:9px;padding:3px 11px}
+#res li .no{font-weight:500;color:#5a4a20}#res li .no span{background:var(--ink)}
+#res footer{position:fixed;inset:auto 0 0;background:var(--ink);padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;justify-content:center}
+#res footer .link{color:#fff;padding:0 14px}
+@media(max-width:420px){#cats button{height:124px;font-size:18px}}
+</style>
+</head>
+<body>
+<main id="home">
+  <section class="hero">
+    <div><h1>Ghezli</h1><p>Pune telefonul la frunte. Prietenii îți dau indicii, tu ghicești cuvântul.</p></div>
+    <svg viewBox="0 0 300 250" role="img" aria-label="Un om care ține la frunte un telefon pe care scrie girafă">
+      <circle cx="150" cy="180" r="125" fill="#ff9d1f"/>
+      <path d="M52 250c4-38 40-54 98-54s94 16 98 54z" fill="#1f7ae0"/><path d="M190 199c36 7 55 23 58 51h-40z" fill="#155cad"/>
+      <path d="M128 172h44v34q-22 18-44 0z" fill="#d98a5b"/>
+      <path d="M92 96q0-54 58-54t58 54v30q0 62-58 62t-58-62z" fill="#f2ab78"/><path d="M190 60q18 14 18 40v26q0 62-58 62 40-20 40-70z" fill="#e2955f"/>
+      <path d="M88 104q-8-74 62-74t62 74q-10-24-24-30-38 10-76 0-16 8-24 30z" fill="#231a3a"/>
+      <path d="M118 136q9-10 18 0M164 136q9-10 18 0" stroke="#231a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M124 152h52q-4 26-26 26t-26-26z" fill="#231a3a"/><path d="M134 170q16-10 32 0-16 14-32 0z" fill="#ef3b2d"/>
+      <rect x="70" y="50" width="160" height="72" rx="13" fill="#231a3a"/><rect x="78" y="57" width="144" height="58" rx="7" fill="#ef3b2d"/>
+      <text x="150" y="97" text-anchor="middle" font-size="35" font-weight="800" fill="#fff" font-family="'Baloo 2',sans-serif">girafă</text>
+      <path d="M40 216Q26 150 62 104" stroke="#1f7ae0" stroke-width="27" fill="none" stroke-linecap="round"/><path d="M260 216q14-66-22-112" stroke="#155cad" stroke-width="27" fill="none" stroke-linecap="round"/>
+      <g fill="#f2ab78"><rect x="52" y="72" width="32" height="38" rx="14"/><rect x="216" y="72" width="32" height="38" rx="14"/></g>
+    </svg>
+  </section>
+  <div class="row"><h2>Alege categoriile</h2><button class="link" id="all">Toate</button></div>
+  <div id="cats"></div>
+</main>
+<div id="bar"><div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="times" role="group" aria-label="Durata rundei"></div>
+  <button class="big" id="play">Joacă</button>
+</div></div>
+<section id="game" hidden><div id="stage">
+  <div id="top"><span id="pts"></span><span id="clock"></span><button id="quit">Oprește</button></div>
+  <div id="word" aria-live="assertive"></div>
+  <div id="keys"><button id="bpass">Pas</button><button id="bok">Corect</button></div>
+</div></section>
+<section id="res" hidden>
+  <p id="score"></p><h2 id="stitle"></h2><p>Atinge un cuvânt dacă a fost notat greșit.</p><ul id="list"></ul>
+  <footer><button class="link" id="back">Categorii</button><button class="big" id="again">Încă o rundă</button></footer>
+</section>
+<script src="cuvinte.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ICON = {
+ animale:'<ellipse cx="24" cy="32" rx="10" ry="8"/><circle cx="9" cy="22" r="4"/><circle cx="18" cy="12" r="4"/><circle cx="30" cy="12" r="4"/><circle cx="39" cy="22" r="4"/>',
+ mancare:'<path d="M6 24h36q-2 16-18 16T6 24zM16 17q-4-4 0-9M25 17q-4-4 0-9M34 17q-4-4 0-9"/>',
+ meserii:'<rect x="5" y="15" width="38" height="25" rx="4"/><path d="M17 15V8h14v7M5 27h38M24 24v6"/>',
+ filme:'<path d="M6 19h36v22H6zM6 19L4 11l35-7 2 8zM15 9l5 7M26 7l5 7"/>',
+ personaje:'<path d="M7 38h34l3-24-11 9-9-15-9 15-11-9z"/>',
+ sport:'<circle cx="24" cy="24" r="19"/><path d="M24 15l9 7-4 10H19l-4-10zM24 15V5M33 22l9-4M29 32l6 8M19 32l-6 8M15 22l-9-4"/>',
+ romania:'<path d="M3 40l14-26 9 15 6-9 13 20zM12 23l5 4 5-4"/>',
+ lume:'<circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="8" ry="19"/><path d="M5 24h38"/>',
+ obiecte:'<path d="M15 6h18l8 20H7zM24 26v15M14 42h20"/>',
+ actiuni:'<circle cx="25" cy="8" r="4"/><path d="M8 14l16 5 16-9M24 19v11L12 43M24 30l13 11"/>',
+ muzica:'<circle cx="12" cy="37" r="6"/><circle cx="35" cy="33" r="6"/><path d="M18 37V11l23-5v27"/>',
+ celebri:'<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/>'};
+const mem = {get(k,d){try{return JSON.parse(localStorage.getItem('ghezli-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ghezli-'+k,JSON.stringify(v))}catch{}}};
+let sel = new Set(mem.get('cat',['animale']).filter(i=>CATEGORII.some(c=>c.id===i)));
+let secs = mem.get('sec',60), used = new Set(mem.get('used',[]));
+
+/* ---- ecranul principal ---- */
+$('cats').innerHTML = CATEGORII.map(c=>`<button id="c-${c.id}" style="--c:${c.culoare}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[c.id]||''}</svg>${c.nume}</button>`).join('');
+$('times').innerHTML = [60,90,120].map(s=>`<button id="t-${s}">${s} s</button>`).join('');
+function home(){
+  for(const c of CATEGORII) $('c-'+c.id).setAttribute('aria-pressed',sel.has(c.id));
+  for(const s of [60,90,120]) $('t-'+s).setAttribute('aria-pressed',s===secs);
+  $('all').textContent = sel.size===CATEGORII.length?'Niciuna':'Toate';
+  const n = CATEGORII.filter(c=>sel.has(c.id)).reduce((a,c)=>a+c.cuvinte.length,0);
+  $('msg').textContent = n?`${n} cuvinte în joc. Înclini în jos: corect. Înclini în sus: pas.`:'Alege cel puțin o categorie.';
+  $('play').disabled = !n; $('play').style.opacity = n?1:.45;
+  mem.set('cat',[...sel]); mem.set('sec',secs);
+}
+for(const c of CATEGORII) $('c-'+c.id).onclick=()=>{sel.has(c.id)?sel.delete(c.id):sel.add(c.id);home()};
+for(const s of [60,90,120]) $('t-'+s).onclick=()=>{secs=s;home()};
+$('all').onclick=()=>{sel=new Set(sel.size===CATEGORII.length?[]:CATEGORII.map(c=>c.id));home()};
+function show(id){for(const s of ['home','bar','game','res']) $(s).hidden = !(s===id||(id==='home'&&s==='bar'));scrollTo(0,0)}
+
+/* ---- sunet ---- */
+let ac;
+function beep(f,d=.15,when=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+
+/* ---- înclinare: up = 1 ecranul spre tavan, 0 vertical, -1 spre podea ---- */
+let up=null, armed=false;
+addEventListener('deviceorientation',e=>{
+  if(e.beta==null||e.gamma==null)return;
+  const r=Math.PI/180; up=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+  if(phase==='wait'&&Math.abs(up)<.4) countdown();
+  if(phase!=='play')return;
+  $('keys').hidden=true;
+  if(Math.abs(up)<.35) armed=true;
+  else if(armed&&Math.abs(up)>.64){const ok=up<0;armed=false;mark(ok)}
+});
+let perms=null, asked=false;
+/* În pagina publicată pe claude.ai accesul la mișcare trece întâi prin permisiunea vizualizatorului. */
+if(window.claude?.use) window.claude.use('permissions').then(p=>perms=p).catch(()=>{});
+async function askMotion(){
+  const O=window.DeviceOrientationEvent;
+  if(O?.requestPermission){try{if(await O.requestPermission()==='granted')return}catch{}}
+  if(up!==null||asked||!perms||!matchMedia('(pointer:coarse)').matches)return;
+  asked=true;
+  try{const s=await perms.state('motion');if(s!=='granted'&&s!=='unavailable'&&s!=='denied')await perms.request(['motion'])}catch{}
+}
+
+/* ---- runda ---- */
+let phase='off', queue=[], log=[], cur, left, tick, timers=[], lock;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function text(t){ // cel mai mare corp de literă care încape
+  const w=$('word'); w.textContent=t;
+  const W=w.clientWidth*.905,H=w.clientHeight*.94;
+  const s=document.createElement('span');s.textContent=t;w.replaceChildren(s);
+  let lo=18,hi=Math.min(230,H);
+  for(let i=0;i<9;i++){const m=(lo+hi)/2;s.style.fontSize=m+'px';s.offsetWidth<=W&&s.scrollWidth<=W&&s.offsetHeight<=H?lo=m:hi=m}
+  s.style.fontSize=lo+'px';
+}
+function refill(){
+  const all=CATEGORII.filter(c=>sel.has(c.id)).flatMap(c=>c.cuvinte);
+  let f=all.filter(w=>!used.has(w));
+  if(!f.length){for(const w of all)used.delete(w);f=all.filter(w=>w!==cur)}
+  queue=shuffle(f);
+}
+async function start(){
+  if(!sel.size||phase!=='off')return;
+  phase='ask';
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const full=document.documentElement.requestFullscreen?.({navigationUI:'hide'});full?.catch(()=>{});
+  await askMotion();
+  try{navigator.wakeLock?.request('screen').then(l=>{lock=l;if(phase==='off')stopLock()}).catch(()=>{})}catch{}
+  log=[];cur=null;left=secs;refill();
+  $('game').className='';$('game').style.background=CATEGORII.find(c=>sel.has(c.id)).culoare;
+  $('pts').textContent='';$('clock').textContent='';$('keys').hidden=true;
+  show('game');phase='wait';text('Pune telefonul la frunte');
+  later(()=>{if(up===null&&phase==='wait')countdown()},2500);
+}
+function countdown(){
+  if(phase!=='wait')return;
+  phase='count';
+  [3,2,1].forEach((n,i)=>later(()=>{text(String(n));beep(440)},i*900));
+  later(()=>{phase='play';beep(880,.35);$('keys').hidden=up!==null;armed=false;end=Date.now()+secs*1000;clock();tick=setInterval(clock,200);next()},2700);
+}
+let end=0;
+function clock(){
+  const l=Math.max(0,Math.ceil((end-Date.now())/1000));
+  if(l<left&&l<=5&&l>0)beep(600,.08);
+  left=l;$('clock').textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;
+  if(!l)finish();
+}
+function next(){
+  if(!queue.length)refill();
+  cur=queue.pop();used.add(cur);phase='play';
+  $('game').className='';$('pts').textContent=log.filter(x=>x.ok).length+' corecte';text(cur);
+}
+function mark(ok){
+  if(phase!=='play')return;
+  phase='flash';log.push({w:cur,ok});
+  $('game').className=ok?'ok':'pass';text(ok?'Corect!':'Pas');
+  if(ok){beep(660);beep(990,.2,.1);buzz(80)}else{beep(220,.25);buzz([40,40,40])}
+  later(()=>{if(phase==='flash')next()},750);
+}
+function stopLock(){try{lock?.release()}catch{}lock=null}
+function stop(){
+  clearInterval(tick);timers.forEach(clearTimeout);timers=[];stopLock();mem.set('used',[...used]);
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+function finish(){
+  const p=phase;phase='off';stop();
+  if(p==='play'&&cur)log.push({w:cur,ok:false});
+  beep(330,.3);beep(220,.6,.25);buzz(500);results();show('res');
+}
+function results(){
+  const n=log.filter(x=>x.ok).length;
+  $('score').textContent=n;
+  $('stitle').textContent=n===1?'cuvânt ghicit':n===0||(n%100>0&&n%100<20)?'cuvinte ghicite':'de cuvinte ghicite';
+  $('list').innerHTML=log.map((x,i)=>`<li><button data-i="${i}" class="${x.ok?'':'no'}">${x.w}<span>${x.ok?'Corect':'Pas'}</span></button></li>`).join('');
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=log[b.dataset.i];x.ok=!x.ok;results();$('list').querySelector(`[data-i="${b.dataset.i}"]`).focus()};
+$('play').onclick=$('again').onclick=start;
+$('back').onclick=()=>{show('home');home()};
+$('quit').onclick=()=>{const played=log.length;if(played)return finish();phase='off';stop();show('home')};
+$('bok').onclick=()=>mark(true);$('bpass').onclick=()=>mark(false);
+addEventListener('keydown',e=>{if(phase!=='play')return;if(e.key==='ArrowDown')mark(true);if(e.key==='ArrowUp')mark(false)});
+addEventListener('resize',()=>{if(!$('game').hidden)text($('word').textContent)});
+home();
+}
+</script>
+</body>
+</html>
