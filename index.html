@@ -118,6 +118,7 @@ const ICON = {
  celebri:'<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/>'};
 const mem = {get(k,d){try{return JSON.parse(localStorage.getItem('ghezli-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ghezli-'+k,JSON.stringify(v))}catch{}}};
 let sel = new Set(mem.get('cat',CATEGORII.map(c=>c.id)).filter(i=>CATEGORII.some(c=>c.id===i)));
+let noSensor = false;
 let secs = mem.get('sec',60), used = new Set(mem.get('used',[]));
 
 /* ---- ecranul principal ---- */
@@ -129,7 +130,7 @@ function home(){
   for(const c of CATEGORII) $('c-'+c.id).setAttribute('aria-pressed',!mix&&sel.has(c.id));
   for(const s of [60,90,120]) $('t-'+s).setAttribute('aria-pressed',s===secs);
   const n = CATEGORII.filter(c=>sel.has(c.id)).reduce((a,c)=>a+c.cuvinte.length,0);
-  $('msg').textContent = n?`${n} ${n%100>0&&n%100<20?'cuvinte':'de cuvinte'} în joc. În jos: corect. În sus: pas.`:'Alege cel puțin o categorie.';
+  $('msg').textContent = n?`${n} ${n%100>0&&n%100<20?'cuvinte':'de cuvinte'} în joc. ${noSensor?'Senzorul de mișcare e blocat aici. Deschide linkul în Chrome sau Safari și acceptă accesul la mișcare.':'În jos: corect. În sus: pas.'}`:'Alege cel puțin o categorie.';
   $('play').disabled = !n; $('play').style.opacity = n?1:.45;
   mem.set('cat',[...sel]); mem.set('sec',secs);
 }
@@ -148,6 +149,7 @@ let up=null, armed=false;
 addEventListener('deviceorientation',e=>{
   if(e.beta==null||e.gamma==null)return;
   const r=Math.PI/180; up=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+  if(noSensor){noSensor=false;home()}
   if(phase==='wait'&&Math.abs(up)<.4) countdown();
   if(phase!=='play')return;
   $('keys').hidden=true;
@@ -197,7 +199,11 @@ async function start(){
   $('game').className='';$('game').style.background=CATEGORII.find(c=>sel.has(c.id)).culoare;
   $('pts').textContent=$('cat').textContent='';$('clock').textContent='';$('keys').hidden=true;
   show('game');phase='wait';text('Pune telefonul la frunte');
-  later(()=>{if(up===null&&phase==='wait')countdown()},2500);
+  later(()=>{
+    if(up!==null||phase!=='wait')return;
+    if(!matchMedia('(pointer:coarse)').matches)return countdown();
+    noSensor=true;home();text('Senzorul e blocat aici. Folosiți butoanele.');later(countdown,2500);
+  },2500);
 }
 function countdown(){
   if(phase!=='wait')return;
