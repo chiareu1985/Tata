@@ -77,7 +77,7 @@ h2{font-size:26px;line-height:1.1;font-weight:800}
 #who{background:var(--c);color:#fff;border-radius:22px;padding:22px;margin-bottom:22px;overflow-wrap:anywhere}
 #who b{display:block;font-size:clamp(38px,11vw,64px);line-height:1.02;font-weight:800}#who p{font-size:20px}
 #rank div{display:flex;align-items:center;gap:12px;border-top:2px solid #231a3a40;padding:8px 0;font-size:21px;font-weight:700}
-#rank i{flex:none;width:20px;height:20px;border-radius:6px;background:var(--c)}#rank span{flex:1;overflow-wrap:anywhere}#rank strong{font-size:30px;line-height:1}
+#rank i{flex:none;width:20px;height:20px;border-radius:6px;background:var(--c)}#rank span{flex:1;overflow-wrap:anywhere;line-height:1.2}#rank small{display:block;font-size:16px;font-weight:500}#urm{font-size:19px;margin:-10px 0 20px}#urm:empty{display:none}#rank strong{font-size:30px;line-height:1}
 @media(max-width:420px){#cats button{height:124px;font-size:18px}}
 </style>
 </head>
@@ -128,7 +128,7 @@ h2{font-size:26px;line-height:1.1;font-weight:800}
   <footer><button class="link" id="sback">Înapoi</button><button class="big" id="sgo">Începe</button></footer>
 </section>
 <section id="turn" class="page" hidden>
-  <h1 id="tt"></h1><div id="who"></div><h2>Scor</h2><div id="rank"></div>
+  <h1 id="tt"></h1><div id="who"></div><p id="urm"></p><h2 id="rt"></h2><div id="rank"></div>
   <footer><button class="link" id="tback">Schimbă echipele</button><button class="big" id="tgo"></button></footer>
 </section>
 <script src="cuvinte.js"></script>
@@ -189,16 +189,22 @@ function turn(){
     p.textContent=E.per===1?'Tu ții telefonul la frunte.':`${om(t,(k/E.nr|0)%E.per)} ține telefonul. Echipa dă indicii.`;
   }
   $('who').replaceChildren(b,p);
+  const u=k+1,ut=u%E.nr;
+  $('urm').textContent=gata||u>=total()?'':`Apoi: ${E.per===1?echipa(ut):om(ut,(u/E.nr|0)%E.per)+', '+echipa(ut)}`;
+  $('rt').textContent=gata?'Total puncte':'Scor';
   $('rank').replaceChildren(...pts.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).map(([p,i])=>{
     const d=document.createElement('div');d.style.setProperty('--c',CUL[i]);
-    for(const [g,x] of [['i',''],['span',echipa(i)],['strong',p]]){const e=document.createElement(g);e.textContent=x;d.append(e)}return d}));
+    for(const [g,x] of [['i',''],['span',echipa(i)],['strong',p]]){const e=document.createElement(g);e.textContent=x;d.append(e)}
+    if(E.per>1&&k>0){const m=document.createElement('small');m.textContent=Array.from({length:E.per},(_,q)=>`${om(i,q)} ${E.joc.om?.[i]?.[q]??'–'}`).join(' + ');d.children[1].append(m)}
+    return d}));
   $('tgo').textContent=gata?'Din nou':'Start';show('turn');
 }
-function newMatch(){E.joc={pts:Array(E.nr).fill(0),k:0};saveE();turn()}
+function newMatch(){E.joc={pts:Array(E.nr).fill(0),om:{},k:0};saveE();turn()}
 // Trece punctele rundei la echipa care a jucat și dă rândul mai departe.
 function bank(){
   if(!E.on||!E.joc||!log.length)return;
-  E.joc.pts[E.joc.k%E.nr]+=log.filter(x=>x.ok).length;E.joc.k++;log=[];saveE();
+  const j=E.joc,t=j.k%E.nr,i=(j.k/E.nr|0)%E.per,n=log.filter(x=>x.ok).length;
+  j.pts[t]+=n;((j.om??={})[t]??=[])[i]=(j.om[t][i]||0)+n;j.k++;log=[];saveE();
 }
 
 /* ---- ecranul principal ---- */
